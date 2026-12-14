@@ -51,7 +51,11 @@ async function refresh({ background = false } = {}) {
     Object.assign(state, { config: data.config, weeks: data.weeks, log: data.log, error: '' });
   } catch (err) {
     state.error = `Could not reach the shared data. ${err.message}`;
-    if (!state.config) return;
+    if (!state.config) {
+      // First load failed: say so instead of leaving "Loading…" up. The watcher keeps retrying.
+      root.innerHTML = '<p class="loading">Can\'t reach the shared data right now. Retrying…</p>';
+      return;
+    }
   }
   state.today = todayISO();
   state.current = currentMonday(state.today);
